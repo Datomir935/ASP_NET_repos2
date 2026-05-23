@@ -1,0 +1,50 @@
+﻿@model IEnumerable<Final_ASP_NET.Models.Book>
+
+<table class="table table-hover">
+    <thead>
+        <tr>
+            <th>Название</th>
+            <th>Автор</th>
+            <th>Год</th>
+            <th>Жанр</th>
+            <th>Доступно</th>
+            <th>Рейтинг</th>
+            <th></th>
+        </tr>
+    </thead>
+    <tbody>
+        @if (Model != null && Model.Any())
+        {
+            @foreach (var item in Model)
+            {
+                <tr>
+                    <td>@item.Title</td>
+                    <td>@item.Author?.FullName</td>
+                    <td>@item.Year</td>
+                    <td>@item.Genre</td>
+                    <td>@item.TotalCopies</td>
+                    <td>
+                        <div class="star-rating" data-bookid="@item.Id">
+                            @for (int i = 1; i <= 5; i++)
+                            {
+                                <span class="star @(i <= (item.Reviews?.Any() == true ? Math.Round(item.Reviews.Average(r => r.Rating)) : 0) ? "text-warning" : "")" data-value="@i">★</span>
+                            }
+                            <span class="avg-rating">(@item.Reviews?.Count ?? 0)</span>
+                        </div>
+                    </td>
+                    <td>
+                        <a asp-action="Details" asp-route-id="@item.Id" class="btn btn-sm btn-info">Детали</a>
+                        <a asp-action="Edit" asp-route-id="@item.Id" class="btn btn-sm btn-warning">Изменить</a>
+                        <button class="btn btn-sm btn-danger delete-btn" data-id="@item.Id">Удалить</button>
+                    </td>
+                </tr>
+            }
+        }
+        else
+        {
+            <tr>
+                <td colspan="7" class="text-center">Нет ни одной книги</td>
+            </tr>
+        }
+    </tbody>
+</table>

@@ -1,0 +1,67 @@
+﻿@model Final_ASP_NET.Models.Book
+
+<div class="modal fade" id="createModal" tabindex="-1">
+	<div class="modal-dialog">
+		<div class="modal-content">
+			<div class="modal-header">
+				<h5 class="modal-title">Добавить книгу</h5>
+				<button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+			</div>
+			<form id="createBookForm">
+				@Html.AntiForgeryToken()
+				<div class="modal-body">
+					<div class="mb-3">
+						<label for="Title" class="form-label">Название</label>
+						<input name="Title" id="Title" class="form-control" required maxlenght="200"/>
+					</div>
+
+					<div class="mb-3">
+						<label for="ISBN" class="form-label">ISBN</label>
+						<input name="ISBN" id="ISBN" class="form-control" placeholder="10 или 13 цифр"
+						pattern="^\d{10,13}$" />
+					</div>
+
+					<div class="mb-3">
+						<label for="Year" class="form-label">Год издания</label>
+						<input name="Year" id="Year" type="number" class="form-control" required min="1000"
+						max="2026"/>
+					</div>
+
+					<div class="mb-3">
+						<label for="Genre" class="form-label">Жанр</label>
+						<input name="Genre" id="Genre" class="form-control" maxlenght="50" />
+					</div>
+
+					<div class="mb-3">
+						<label for="TotalCopies" class="form-label">Количество экземпляров</label>
+						<input name="TotalCopies" id="TotalCopies" type="number" class="form-control"
+						required min="0" value="1" />
+					</div>
+
+					<div class="mb-3">
+						<label for="AuthorId" class="form-label">Автор</label>
+							<select name="AuthorId" id="AuthorId" class="form-control" required>
+								<option value="">-- Выберете автора --</option>
+								@if (ViewBag.Authors != null)
+								{
+									@foreach (var author in ViewBag.Authors)
+									{
+										<option value="@author.Id">@author.FullName (Id=@author.Id)</option>
+									}
+								}
+							</select>
+					</div>
+				</div>
+
+				<div class="modal-footer">
+					<button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
+						Отмена
+					</button>
+					<button type="submit" class="btn btn-ptimary">
+						Сохранить
+					</button > 
+				</div>
+			</form>
+		</div>
+	</div>
+</div>

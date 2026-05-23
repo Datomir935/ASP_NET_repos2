@@ -1,0 +1,181 @@
+﻿@model Final_ASP_NET.Models.DashboardViewModel
+
+@{
+    ViewData["Title"] = "Dashboard";
+}
+
+<div class="container mt-4">
+    <h1 class="display-4">Библиотечный каталог</h1>
+    <p class="lead">Общая статистика</p>
+
+    <div class="row">
+        <div class="col-md-3">
+            <div class="card text-white bg-primary mb-3">
+                <div class="card-header">Книги</div>
+                <div class="card-body">
+                    <!---->
+                    <h5 class="card-title display-4">@Model.TotalBooks</h5>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-3">
+            <div class="card text-white bg-success mb-3">
+                <div class="card-header">Читатели</div>
+                <div class="card-body">
+                    <!---->
+                    <h5 class="card-title display-4">@Model.TotalReaders</h5>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-3">
+            <div class="card text-white bg-warning mb-3">
+                <div class="card-header">Авторы</div>
+                <div class="card-body">
+                    <!---->
+                    <h5 class="card-title display-4">@Model.TotalAuthors</h5>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-3">
+            <div class="card text-white bg-danger mb-3">
+                <div class="card-header">Выдано сейчас</div>
+                <div class="card-body">
+                    <!---->
+                    <h5 class="card-title display-4">@Model.ActiveLoans</h5>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <h3 class="mt-5"> 📊 Статистика</h3>
+    <div class="row">
+        <div class="col-md-6">
+            <canvas id="genreChart" width="400" height="300"></canvas>
+        </div>
+        <div class="col-md-6">
+            <canvas id="authorChart" width="400" height="300"></canvas>
+        </div>
+    </div>
+
+    <h3 class="mt-5">Должники</h3>
+    @if (Model.Debtors.Any())
+    {
+        <table class="table table-hover">
+            <thead>
+                <tr>
+                    <th>Читатель</th>
+                    <th>Книга</th>
+                    <th>Просрочено дней</th>
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var debtor in Model.Debtors)
+                {
+                    <tr>
+                        <td>@debtor.ReaderName</td>
+                        <td>@debtor.BookTitle</td>
+                        <td>@debtor.DaysOverdue</td>
+                        <td>
+                            <button class="btn btn-warning btn-sm block-btn" data-id="@debtor.ReaderId">
+                                Заблокировать
+                            </button>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    }
+    else
+    {
+        <p>Должников нет</p>
+    }
+</div>
+<!---->
+<div class="container mt-4"></div>
+
+<div class="text-center">
+    <h1 class="display-4">Welcome</h1>
+    <p>Learn about <a href="https://learn.microsoft.com/aspnet/core">building Web apps with ASP.NET Core</a>.</p>
+</div>
+<!---->
+
+@section Scripts {
+    <script>
+        $('.block-btn').click(function () 
+        {
+            var readerId = $(this).data('id');
+            if(confirm('Заблокировать читателя?'))
+            {
+                $.post('/Readers/Block/' + readerId,
+                {__RequestVerificationToken: $('input[name="__RequestVerificationToken"]').val()},
+                function (res) {
+                    if (res.success)
+                    {
+                        location.reload();
+                    }
+                    else
+                    {
+                        alert('Ошибка' + res.message);
+                    }
+                });
+            }
+        });
+
+        var genreCtx = document.getElementById('genreChart').getContext('2d');
+        new Chart(genreCtx , { 
+            type: 'bar',
+            data: {
+                labels: @Html.Raw(Json.Serialize(ViewBag.GenreLabels)),
+                datasets: [{
+                    label: 'Книг по жанрам',
+                    data: @Html.Raw(Json.Serialize(ViewBag.GenreData)),
+                    backgroundColor: 'rgba(54, 162, 235, 0.5)',
+                    borderColor: 'rgba(54, 162, 235, 1)',
+                    borderWidth: 1
+                }]
+            },
+            option: {
+                scales: {
+                    y: { beginAtZero: true}
+                }
+            }
+        });
+
+        var authorCtx = document.getElementById('authorChart').getContext('2d');
+        new Chart(authorCtx, {
+            type: 'doughnut',
+            data: {
+                labels: @Html.Raw(Json.Serialize(ViewBag.AuthorLabels)),
+                datasets: [{
+                    label: 'Книг по авторам',
+                    data: @Html.Raw(Json.Serialize(ViewBag.AuthorData)),
+                    backgroundColor: [
+                        'rgba(255,  99, 132, 0.7)',
+                        'rgba( 54, 162, 235, 0.7)',
+                        'rgba(255, 206,  86, 0.7)',
+                        'rgba( 75, 192, 192, 0.7)',
+                        'rgba(153, 102, 255, 0.7)',
+                        'rgba(255, 159,  64, 0.7)',
+                        'rgba(255,   0, 255, 0.7)',
+                        'rgba(  0, 255, 255, 0.7)',
+                        'rgba(128,   0, 128, 0.7)',
+                        'rgba(  0, 128, 128, 0.7)',
+                        'rgba(128, 128,   0, 0.7)',
+                        'rgba(  0,   0, 128, 0.7)',
+                        'rgba(128,   0,   0, 0.7)',
+                        'rgba(  0, 128,   0, 0.7)',
+                        'rgba(225, 128, 235, 0.7)',
+                        'rgba( 64, 224, 208, 0.7)'
+                    ],
+                    borderWidth: 1
+                }]
+            }
+        });
+
+    </script>
+}
+                               

@@ -1,0 +1,70 @@
+html {
+  font-size: 14px;
+}
+
+@media (min-width: 768px) {
+  html {
+    font-size: 16px;
+  }
+}
+
+.btn:focus, .btn:active:focus, .btn-link.nav-link:focus, .form-control:focus, .form-check-input:focus {
+  box-shadow: 0 0 0 0.1rem white, 0 0 0 0.25rem #258cfb;
+}
+
+html {
+  position: relative;
+  min-height: 100%;
+}
+
+body {
+
+  margin-bottom: 60px;
+}
+
+.star {
+    cursor: pointer;
+    user-select: none;
+    font-size: 1.3rem;
+    transition: color 0.2s;
+}
+
+.star.text-warning {
+    color: #f0ad4e !important;
+}
+
+:root {
+    --bg-gradient: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    --card-bg: rgba(255, 255, 255, 0.15);
+    --card-border: 1px solid rgba(255, 255, 255, 0.3);
+    --text-color: #fff;
+    --table-row-hover: rgba(255, 255, 255, 0.3);
+    --modal-bg: rgba(255, 255, 255, 0.15);
+}
+
+.dark-theme {
+    --bg-gradient: linear-gradient(135deg, #1e1e2f, #2a2a40);
+    --card-bg: rgba(0, 0, 0, 0.3);
+    --card-border: 1px solid rgba(255, 255, 255, 0.1);
+    --text-color: #fff; /* Белый текст в тёмной теме */
+    --table-row-hover: rgba(255, 255, 255, 0.1);
+    --modal-bg: rgba(0, 0, 0, 0.5);
+}
+
+body.dark-theme {
+    background: linear-gradient(135deg, #1e1e2f, #2a2a40) !important;
+    color: #ddd !important;
+}
+
+1body.dark-theme .card,
+1body.dark-theme .model-content,
+1body.dark-theme .table {
+    background: rgba(0, 0, 0, 0.4) !important;
+    border-color: rgba(255, 255, 255, 0.1) !important;
+}
+
+body.dark-theme .table tbody tr:hover
+{
+    background: rgba(255, 255, 255, 0.1) !important;
+}
+

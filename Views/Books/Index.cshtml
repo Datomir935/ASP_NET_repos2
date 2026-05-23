@@ -1,0 +1,106 @@
+﻿@model IEnumerable<Book>
+
+@{
+	ViewData["Title"] = "Каталог книг";
+}
+
+<div class="container mt-4">
+	@Html.AntiForgeryToken()
+	<h1 class="display-4">Каталог книг</h1>
+
+	<div class="row mb-3">
+		<div class="col-md-6">
+			<input type="text" id="searchInput" class="form-control" 
+			placeholder="Поиск по названию или автору..."/>
+		</div>
+		<div class="col-md-6 text-end">
+			<button type="button" class="btn btn-primary" data-bs-toggle="modal" 
+			data-bs-target="#createModal">
+				Добавить книгу
+			</button>
+		</div>
+	</div>
+
+	<div id="booksTableContainer">
+		 <partial name="_BooksTable" model="Model" />
+	</div>
+</div>
+
+<partial name="_CreateBookModal" model="new Book()" />
+
+<div class="modal fade" id="deleteModal" tabindex="-1">
+	<div class="modal-dialog">
+		<div class="modal-content"">
+			<div class="modal-header">
+				<h5 class="modal-title">Подтверждение удаления</h5>
+				<button type="button" class="btn-close" bata-bs-dismiss="modal"></button>
+			</div>
+			<div class="modal-body">
+				<p>Вы уверены что хотите удалить книгу?</p>
+			</div>
+			<div class="modal-footer">
+				<button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Отмена</button>
+				<button type="button" class="btn btn-danger" id="confirmDeleteBtn">Удалить</button>
+			</div>
+		</div>
+	</div>
+</div>
+
+@section Scripts {
+	<script>
+		$('#searchInput').on('keyup', function() {
+			var term = $(this).val();
+			$.get('@Url.Action("Search", "Books")', {term : term}, function (data) {
+				$('#booksTableContainer').html(data);
+			});
+		});
+
+$('#createBookForm').on('submit', function (e) {
+    e.preventDefault();
+    console.log('Отправляю данные:', $(this).serialize());
+
+    $.post('@Url.Action("CreateAjax", "Books")', $(this).serialize(), function (res) {
+        console.log('Ответ сервера:', res);
+        if (res.success) {
+            $('#createModal').modal('hide');
+            $('#searchInput').trigger('keyup');
+        } else {
+            alert('Ошибка: ' + res.errors.join(', '));
+        }
+    }).fail(function (xhr, status, error) {
+        console.log('Ошибка запроса (статус ' + xhr.status + '):', xhr.responseText);
+        alert('Не удалось отправить данные: ' + error + '\nПодробности в консоли.');
+    });
+});
+
+	$(document).on('click', '.star', function() {
+		var star = $(this);
+		var bookId = star.closest('.star-rating').data('bookid');
+		var rating = star.data('value');
+		var token = $('input[name="__RequestVerificationToken"]').val();
+
+		$.ajax({
+		url: '/Reviews/Rate',
+		type: 'POST',
+		data: {
+			bookId: bookId,
+			rating: rating,
+			__RequestVerificationToken: token
+		},
+		success: function(res){
+				if(res.success)
+				{
+					var container = $('.star-rating[data-bookid="' + bookId + '"]');
+					container.find('.avg-rating').text('(' + res.count + ')');
+					container.find('.star').each(function() {
+						$(this).toggleClass('text-warning', $(this).data('value') <= rating);
+					});
+				}
+			},
+			error: function(xhr) {
+				console.log('Ошибка при отправке рейтинга:', xhr.responseText);
+			}
+		});
+	});
+	</script>
+}

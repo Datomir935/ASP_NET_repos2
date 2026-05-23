@@ -1,0 +1,19 @@
+﻿@model IEnumerable<Final_ASP_NET.Models.Book>
+
+	<h4>Похожие книги</h4>
+	@if(Model.Any())
+		{	
+			<ul>
+				@foreach (var book in Model)
+					{
+						<li>
+							<a asp-controller="Books" asp-action="Details" asp-route-id="@book.Id">
+								@book.Title
+							</a>
+							- @book.Author?.FullName
+							<span>(@book.Reviews?.Count отзыв)</span>
+						</li>
+					}	
+			</ul>
+		}
+	else {<p>Нет похожих книг</p>}

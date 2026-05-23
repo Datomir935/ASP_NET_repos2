@@ -1,0 +1,43 @@
+﻿@model Final_ASP_NET.Models.Loan
+
+@{
+	ViewData["Title"] = "Выдача книги";
+}
+
+<h2>@ViewData["Title"]</h2>
+
+<form asp-action="Create" method="post">
+	@Html.AntiForgeryToken()
+
+	<div class="mk-3">
+		<label asp-for="ReaderId" class="form-label">Читатель</label>
+		<select asp-for="ReaderId" class="form-control">
+			<option value="">-- Выберите читателя --</option>
+			@foreach (var reader in ViewBag.Readers)
+			{
+				<option value="@reader.Id">@reader.Name (@reader.Email)</option>
+			}
+		</select>
+		<span asp-validation-for="ReaderId" class="text-danger"></span>
+	</div>
+
+	<div class="mb-3">
+		<label asp-for="BookId" class="form-label">Книга</label>
+		<select asp-for="BookId" class="form-control">
+			<option value="">-- Выберите книгу --</option>
+			@foreach (var book in ViewBag.Books)
+			{
+			<option value="@book.Id">@book.Title</option>
+			}
+		</select>
+		<span asp-validation-for="BookId" class="text-danger"></span>
+	</div>
+
+	<div class="mb-3">
+		<label asp-for="PlannedReturnDate" class="form-label">Плановая дата возврата</label>
+		<input asp-for="PlannedReturnDate" type="date" class="form-control"></input>
+		<span asp-validation-for="PlannedReturnDate" class="text-danger"></span>
+	</div>
+
+	<button type="submit" class="btn btn-primary">Выдать</button>
+</form>
