@@ -42,29 +42,96 @@ body {
     --modal-bg: rgba(255, 255, 255, 0.15);
 }
 
+/* === “®ћЌјя “≈ћј (м€гка€) === */
 .dark-theme {
-    --bg-gradient: linear-gradient(135deg, #1e1e2f, #2a2a40);
-    --card-bg: rgba(0, 0, 0, 0.3);
-    --card-border: 1px solid rgba(255, 255, 255, 0.1);
-    --text-color: #fff; /* Ѕелый текст в тЄмной теме */
-    --table-row-hover: rgba(255, 255, 255, 0.1);
-    --modal-bg: rgba(0, 0, 0, 0.5);
+    --bg-gradient: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+    --card-bg: rgba(20, 20, 35, 0.6);
+    --card-border: 1px solid rgba(255, 255, 255, 0.08);
+    --text-color: #e0e0e0;
+    --table-row-hover: rgba(255, 255, 255, 0.05);
+    --modal-bg: rgba(20, 20, 40, 0.8);
 }
 
 body.dark-theme {
-    background: linear-gradient(135deg, #1e1e2f, #2a2a40) !important;
-    color: #ddd !important;
+    background: var(--bg-gradient) !important;
+    color: var(--text-color) !important;
 }
 
-1body.dark-theme .card,
-1body.dark-theme .model-content,
-1body.dark-theme .table {
-    background: rgba(0, 0, 0, 0.4) !important;
-    border-color: rgba(255, 255, 255, 0.1) !important;
-}
+    body.dark-theme .card,
+    body.dark-theme .modal-content,
+    body.dark-theme .table {
+        background: var(--card-bg) !important;
+        backdrop-filter: blur(16px);
+        border: var(--card-border) !important;
+        color: var(--text-color);
+    }
 
-body.dark-theme .table tbody tr:hover
-{
-    background: rgba(255, 255, 255, 0.1) !important;
-}
+        body.dark-theme .table thead th {
+            background: rgba(255, 255, 255, 0.05);
+            color: #cccccc;
+        }
 
+        body.dark-theme .table tbody tr:hover {
+            background: var(--table-row-hover) !important;
+        }
+
+    body.dark-theme a {
+        color: #a3c6ff;
+    }
+
+        body.dark-theme a:hover {
+            color: #c2dbff;
+        }
+
+    body.dark-theme h1,
+    body.dark-theme h2,
+    body.dark-theme h3,
+    body.dark-theme h4,
+    body.dark-theme h5,
+    body.dark-theme h6,
+    body.dark-theme p,
+    body.dark-theme span,
+    body.dark-theme td,
+    body.dark-theme th,
+    body.dark-theme li,
+    body.dark-theme label {
+        color: var(--text-color);
+    }
+
+    body.dark-theme .btn-primary {
+        background-color: #3a4f7a;
+        border-color: #4a6090;
+    }
+
+    body.dark-theme .btn-danger {
+        background-color: #7a3a3a;
+        border-color: #904a4a;
+    }
+
+    body.dark-theme .btn-warning {
+        background-color: #7a6a3a;
+        border-color: #907a4a;
+        color: #fff;
+    }
+
+    body.dark-theme .btn-info {
+        background-color: #2a5f7a; /* насыщенный тЄмно-голубой */
+        border-color: #3a7a9a;
+        color: #ffffff; /* белый текст */
+    }
+
+    body.dark-theme .card.bg-primary {
+        background-color: #0d6efd !important; /* €рко-синий */
+    }
+
+    body.dark-theme .card.bg-success {
+        background-color: #198754 !important; /* €рко-зелЄный */
+    }
+
+    body.dark-theme .card.bg-warning {
+        background-color: #ffc107 !important; /* €рко-жЄлтый */
+    }
+
+    body.dark-theme .card.bg-danger {
+        background-color: #dc3545 !important; /* €рко-красный */
+    }

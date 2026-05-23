@@ -1,5 +1,7 @@
 ﻿using Final_ASP_NET.Data;
 using Final_ASP_NET.Models;
+using Final_ASP_NET.Services;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 
@@ -8,10 +10,12 @@ namespace Final_ASP_NET.Controllers
     public class LoansController : Controller
     {
         private readonly ApplicationDbContext _context;
+        private readonly ReaderService _readerService;
 
-        public LoansController (ApplicationDbContext context)
+        public LoansController (ApplicationDbContext context, ReaderService readerService)
         {
             _context = context;
+            _readerService = readerService;
         }
 
         public async Task<IActionResult> Create()
@@ -21,15 +25,28 @@ namespace Final_ASP_NET.Controllers
             return View();
         }
 
+        [Authorize]
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Create(Loan loan)
         {
-            var reader = await _context.Readers.FindAsync(loan.ReaderId);
-            if (reader != null && reader.Status == ReaderStatus.Blocked)
+            var reader = await _readerService.GetOrCreateReaderAsync(User);
+            if (reader == null)
+            {
+                ModelState.AddModelError(" ", "Необходим войти в систему");
+
+                ViewBag.Readers = await _context.Readers.ToListAsync();
+                ViewBag.Books = await _context.Books.ToListAsync();
+                return View(loan);
+            }
+
+            loan.ReaderId = reader.Id;
+
+            if(reader.Status == ReaderStatus.Blocked)
             {
                 ModelState.AddModelError("ReaderId", "Читатель заблокирован и не может брать книги");
             }
+
 
             var activeLoans = await _context.Loans
                 .CountAsync(l => l.BookId == loan.BookId && l.ActualReturnDate == null);

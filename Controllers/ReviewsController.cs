@@ -1,7 +1,10 @@
 ﻿using Microsoft.EntityFrameworkCore;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Authorization;
+
 using Final_ASP_NET.Data;
 using Final_ASP_NET.Models;
+using Final_ASP_NET.Services;
 
 
 namespace Final_ASP_NET.Controllers
@@ -9,17 +12,24 @@ namespace Final_ASP_NET.Controllers
     public class ReviewsController : Controller
     {
         private readonly ApplicationDbContext _context;
+        private readonly ReaderService _readerService;
 
-        public ReviewsController(ApplicationDbContext context)
+        public ReviewsController(ApplicationDbContext context, ReaderService readerService)
         {
             _context = context;
+            _readerService = readerService;
         }
 
+        [Authorize]
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Rate(int bookId, int rating, int readerId = 2)
+        public async Task<IActionResult> Rate(int bookId, int rating)
         {
-            var existingReview = await _context.Reviews.FirstOrDefaultAsync(r => r.BookId == bookId && r.ReaderId == readerId);
+            var reader = await _readerService.GetOrCreateReaderAsync(User);
+            if (reader == null) return Json(new { success = false, errors = new[] { "Необходим войти" } });
+
+            var existingReview = await _context.Reviews
+                .FirstOrDefaultAsync(r => r.BookId == bookId && r.ReaderId == reader.Id);
 
             if (existingReview != null)
             {
@@ -27,13 +37,12 @@ namespace Final_ASP_NET.Controllers
             }
             else
             {
-                var review = new Review
+                _context.Reviews.Add(new Review
                 {
                     BookId = bookId,
-                    ReaderId = readerId,
+                    ReaderId = reader.Id,
                     Rating = rating
-                };
-                _context.Reviews.Add(review);
+                });
             }
 
             await _context.SaveChangesAsync();
